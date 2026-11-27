@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="sem-js">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F4D3A">
+<title>Manual de Bolso – Operador de Colheita</title>
+<!-- Se o celular abrir o arquivo num visualizador sem JavaScript, a busca e o contador ficam escondidos (não funcionariam) -->
+<script>document.documentElement.classList.remove('sem-js');</script>
+<style>
+  :root {
+    --fundo: #F2F4F1;
+    --superficie: #FFFFFF;
+    --texto: #16201B;
+    --texto-suave: #4A5650;
+    --linha: #D5DBD6;
+    --mata: #1F4D3A;
+    --mata-claro: #E3ECE6;
+    --sinal: #F2B705;
+    --sinal-texto: #2A2100;
+    --perigo: #B3261E;
+    --perigo-claro: #FBE9E7;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fundo: #121714;
+      --superficie: #1B221E;
+      --texto: #E8EEE9;
+      --texto-suave: #A9B5AE;
+      --linha: #2E3832;
+      --mata: #7FC2A0;
+      --mata-claro: #22302A;
+      --sinal: #F2B705;
+      --sinal-texto: #2A2100;
+      --perigo: #FF8A80;
+      --perigo-claro: #3A1E1C;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 140px); -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--fundo);
+    color: var(--texto);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 18px;
+    line-height: 1.5;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 88px);
+  }
+
+  /* Cabeçalho: o título rola junto com a página; só a busca e o filtro ficam presos no topo */
+  header {
+    background: var(--mata);
+    color: #fff;
+    padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px 0;
+  }
+  .barra-busca {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--mata);
+    padding: 12px 16px 14px;
+  }
+  @media (prefers-color-scheme: dark) { header, .barra-busca { background: #183C2D; } }
+  .topo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; max-width: 720px; margin: 0 auto; }
+  header h1 { margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.01em; }
+  .versao { font-size: 0.8rem; opacity: 0.85; white-space: nowrap; }
+  .busca { max-width: 720px; margin: 0 auto; }
+  .busca input {
+    width: 100%; font-size: 1.05rem; padding: 14px 16px; border-radius: 10px;
+    border: 0; background: #fff; color: #16201B;
+  }
+  .busca input:focus { outline: 3px solid var(--sinal); }
+
+  .filtro { display: flex; gap: 8px; max-width: 720px; margin: 10px auto 0; }
+  .filtro button {
+    flex: 1; min-height: 44px; font: inherit; font-size: 0.95rem; font-weight: 700;
+    border-radius: 999px; border: 2px solid rgba(255,255,255,0.5);
+    background: transparent; color: #fff; cursor: pointer;
+  }
+  .filtro button[aria-pressed="true"] { background: var(--sinal); color: var(--sinal-texto); border-color: var(--sinal); }
+
+  main { max-width: 720px; margin: 0 auto; padding: 16px; }
+
+  /* Seções */
+  details {
+    background: var(--superficie);
+    border: 1px solid var(--linha);
+    border-radius: 12px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  summary {
+    list-style: none; cursor: pointer;
+    display: flex; align-items: center; gap: 14px;
+    padding: 18px 16px; min-height: 64px;
+    font-weight: 750; font-size: 1.1rem;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary .icone { font-size: 1.6rem; width: 2rem; text-align: center; flex-shrink: 0; }
+  summary .seta { margin-left: auto; transition: transform .2s; color: var(--texto-suave); }
+  details[open] summary .seta { transform: rotate(90deg); }
+  details[open] summary { border-bottom: 1px solid var(--linha); }
+  summary:focus-visible { outline: 3px solid var(--sinal); outline-offset: -3px; }
+  .conteudo { padding: 4px 16px 18px; }
+  .conteudo h3 { font-size: 1rem; margin: 18px 0 6px; color: var(--mata); }
+  .conteudo p, .conteudo li { color: var(--texto); }
+  .conteudo ul, .conteudo ol { padding-left: 1.3rem; margin: 8px 0; }
+  .conteudo li { margin-bottom: 6px; }
+
+  .tag { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--mata-claro); color: var(--mata); margin-left: 4px; vertical-align: middle; }
+
+  .alerta {
+    background: var(--perigo-claro); border-left: 5px solid var(--perigo);
+    padding: 12px 14px; border-radius: 8px; margin: 12px 0; font-weight: 600;
+  }
+  .dica {
+    background: var(--mata-claro); border-left: 5px solid var(--mata);
+    padding: 12px 14px; border-radius: 8px; margin: 12px 0;
+  }
+
+  /* Checklist */
+  .check { list-style: none; padding: 0 !important; }
+  .check li { margin: 0; border-bottom: 1px solid var(--linha); }
+  .check label { display: flex; gap: 14px; align-items: flex-start; padding: 12px 2px; cursor: pointer; }
+  .check input { width: 28px; height: 28px; flex-shrink: 0; accent-color: var(--mata); margin-top: 1px; }
+  .check input:checked + span { color: var(--texto-suave); text-decoration: line-through; }
+  .acoes { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 10px; }
+  .progresso { font-weight: 700; color: var(--mata); }
+  .botao {
+    font: inherit; font-size: 0.95rem; font-weight: 700; min-height: 44px; padding: 0 16px;
+    border-radius: 10px; border: 2px solid var(--linha); background: var(--superficie); color: var(--texto); cursor: pointer;
+  }
+
+  /* Tabela de códigos */
+  .tabela-wrap { overflow-x: auto; margin: 8px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--linha); }
+  th { color: var(--texto-suave); font-weight: 700; }
+  td:first-child { font-weight: 800; white-space: nowrap; }
+  /* Links (telefones): cor legível no modo escuro e área de toque da altura da linha */
+  .conteudo a { color: var(--mata); font-weight: 700; }
+  td a { display: inline-block; padding: 10px 0; margin: -10px 0; }
+
+  .vazio { text-align: center; color: var(--texto-suave); padding: 32px 12px; display: none; }
+  mark { background: var(--sinal); color: var(--sinal-texto); border-radius: 3px; padding: 0 2px; }
+
+  /* Barra de emergência */
+  .emergencia {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    padding: 10px 16px calc(env(safe-area-inset-bottom, 0px) + 10px);
+    background: var(--superficie); border-top: 1px solid var(--linha);
+  }
+  .emergencia a {
+    display: flex; justify-content: center; align-items: center; gap: 10px;
+    max-width: 720px; margin: 0 auto; min-height: 56px;
+    background: var(--perigo); color: #fff; text-decoration: none;
+    font-weight: 800; font-size: 1.1rem; border-radius: 12px;
+  }
+  @media (prefers-color-scheme: dark) { .emergencia a { background: #C62828; } }
+  /* Enquanto digita na busca, o teclado já ocupa metade da tela: esconde a barra de emergência */
+  body.digitando .emergencia { display: none; }
+
+  footer { text-align: center; font-size: 0.85rem; color: var(--texto-suave); padding: 8px 16px 24px; }
+
+  /* Celular deitado: a busca deixa de ficar presa e o botão de emergência fica mais baixo */
+  @media (max-height: 500px) and (min-width: 560px) {
+    .barra-busca { position: static; }
+    .emergencia { padding-top: 6px; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); }
+    .emergencia a { min-height: 44px; }
+    body { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 64px); }
+  }
+
+  /* Sem JavaScript: esconde o que depende dele (o resto do manual funciona normal) */
+  .sem-js .barra-busca, .sem-js .acoes { display: none; }
+  .sem-js header { padding-bottom: 14px; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="topo">
+    <h1>Manual de Bolso do Operador</h1>
+    <span class="versao">v1.0 · nov/2026</span>
+  </div>
+</header>
+
+<div class="barra-busca">
+  <div class="busca">
+    <input id="busca" type="search" placeholder="Buscar: óleo, sinal, parada…" aria-label="Buscar no manual" autocomplete="off">
+  </div>
+  <div class="filtro" role="group" aria-label="Filtrar por máquina">
+    <button type="button" data-filtro="todos" aria-pressed="true">Todas</button>
+    <button type="button" data-filtro="harvester" aria-pressed="false">Harvester</button>
+    <button type="button" data-filtro="forwarder" aria-pressed="false">Forwarder</button>
+  </div>
+</div>
+
+<main>
+  <p class="vazio" id="vazio">Nada encontrado. Tente outra palavra ou mude o filtro de máquina.</p>
+
+  <!-- SEGURANÇA -->
+  <details data-maquina="todos" open>
+    <summary><span class="icone">🦺</span>Antes de tudo: segurança<span class="seta">›</span></summary>
+    <div class="conteudo">
+      <div class="alerta">Ninguém a pé dentro da área de risco da máquina em operação. Viu alguém, pare.</div>
+      <ul>
+        <li>Use todos os EPIs obrigatórios para a função.</li>
+        <li>Suba e desça da cabine sempre com 3 pontos de contato.</li>
+        <li>Para qualquer manutenção: abaixe o implemento, desligue o motor e retire a chave.</li>
+        <li>Clima ruim (raio, vento forte): siga a orientação do líder antes de continuar.</li>
+      </ul>
+    </div>
+  </details>
+
+  <!-- CHECKLIST -->
+  <details data-maquina="todos">
+    <summary><span class="icone">✅</span>Checklist de início de turno<span class="seta">›</span></summary>
+    <div class="conteudo">
+      <p>Faça na ordem, com a máquina desligada.</p>
+      <ul class="check" id="checklist">
+        <li><label><input type="checkbox"><span>Volta completa na máquina: vazamentos, mangueiras, pneus/esteiras</span></label></li>
+        <li><label><input type="checkbox"><span>Nível de óleo do motor e do hidráulico</span></label></li>
+        <li><label><input type="checkbox"><span>Nível de combustível e arrefecimento</span></label></li>
+        <li><label><input type="checkbox"><span>Extintor no lugar e dentro da validade</span></label></li>
+        <li><label><input type="checkbox"><span>Vidros, espelhos e faróis limpos</span></label></li>
+        <li><label><input type="checkbox"><span>Ligar a máquina e conferir alarmes no painel</span></label></li>
+        <li><label><input type="checkbox"><span>Conferir se o sinal/telemetria está conectado</span></label></li>
+        <li><label><input type="checkbox"><span>Preencher o checklist no sistema</span></label></li>
+      </ul>
+      <div class="acoes">
+        <span class="progresso" id="progresso">0 de 8 feitos</span>
+        <button type="button" class="botao" id="limpar">Limpar checklist</button>
+      </div>
+    </div>
+  </details>
+
+  <!-- HARVESTER -->
+  <details data-maquina="harvester">
+    <summary><span class="icone">🌲</span>Harvester: pontos de atenção<span class="seta">›</span></summary>
+    <div class="conteudo">
+      <h3>Cabeçote</h3>
+      <ul>
+        <li>Conferir corrente e sabre antes de iniciar.</li>
+        <li>Calibração de diâmetro e comprimento conforme orientação do supervisor.</li>
+      </ul>
+      <h3>Durante o corte</h3>
+      <ul>
+        <li>Respeitar o sentido de queda e a distância de segurança.</li>
+        <li>Organizar as pilhas para facilitar o Forwarder.</li>
+      </ul>
+      <div class="dica">Exemplo de conteúdo. Substitua pelos procedimentos oficiais da operação.</div>
+    </div>
+  </details>
+
+  <!-- FORWARDER -->
+  <details data-maquina="forwarder">
+    <summary><span class="icone">🚜</span>Forwarder: pontos de atenção<span class="seta">›</span></summary>
+    <div class="conteudo">
+      <h3>Carregamento</h3>
+      <ul>
+        <li>Não ultrapassar a capacidade de carga da máquina.</li>
+        <li>Carga centralizada e travada antes de deslocar.</li>
+      </ul>
+      <h3>Deslocamento</h3>
+      <ul>
+        <li>Grua recolhida no transporte.</li>
+        <li>Atenção redobrada em declives e terreno molhado.</li>
+      </ul>
+      <div class="dica">Exemplo de conteúdo. Substitua pelos procedimentos oficiais da operação.</div>
+    </div>
+  </details>
+
+  <!-- TELEMETRIA -->
+  <details data-maquina="todos">
+    <summary><span class="icone">📡</span>Sem sinal ou telemetria parada<span class="seta">›</span></summary>
+    <div class="conteudo">
+      <ol>
+        <li>Confira no display se o ícone de conexão está ativo.</li>
+        <li>Se não estiver, desligue e religue a máquina uma vez.</li>
+        <li>Continuou sem sinal? <strong>Não pare a operação.</strong> Anote o horário e avise o líder.</li>
+        <li>Os dados ficam guardados na máquina e são enviados quando o sinal voltar.</li>
+      </ol>
+      <div class="dica">Áreas conhecidas sem sinal: [preencher com os talhões/regiões].</div>
+    </div>
+  </details>
+
+  <!-- APONTAMENTO -->
+  <details data-maquina="todos">
+    <summary><span class="icone">📝</span>Apontamento de paradas<span class="seta">›</span></summary>
+    <div class="conteudo">
+      <p>Toda parada precisa ser apontada com o código certo. Isso garante que o boletim feche correto.</p>
+      <div class="tabela-wrap">
+        <table>
+          <thead><tr><th>Código</th><th>Motivo</th></tr></thead>
+          <tbody>
+            <tr><td>[101]</td><td>Refeição</td></tr>
+            <tr><td>[1023]</td><td>Abastecimento</td></tr>
+            <tr><td>[1231]</td><td>Manutenção mecânica</td></tr>
+            <tr><td>[0112]</td><td>Troca de turno</td></tr>
+            <tr><td>[2131]</td><td>Clima / chuva</td></tr>
+            <tr><td>[1231]</td><td>Aguardando frente de trabalho</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="alerta">Não use código genérico de “outros” quando existir um código específico.</div>
+    </div>
+  </details>
+
+  <!-- PROBLEMAS -->
+  <details data-maquina="todos">
+    <summary><span class="icone">🔧</span>Alarme ou falha na máquina<span class="seta">›</span></summary>
+    <div class="conteudo">
+      <ol>
+        <li>Pare em local seguro e abaixe o implemento.</li>
+        <li>Anote ou fotografe o código do alarme no painel.</li>
+        <li>Chame a manutenção pelo rádio ou telefone.</li>
+        <li>Aponte a parada como manutenção.</li>
+      </ol>
+      <div class="alerta">Alarme vermelho de temperatura ou pressão de óleo: desligue o motor imediatamente.</div>
+    </div>
+  </details>
+
+  <!-- CONTATOS -->
+  <details data-maquina="todos" id="contatos">
+    <summary><span class="icone">📞</span>Contatos<span class="seta">›</span></summary>
+    <div class="conteudo">
+      <div class="tabela-wrap">
+        <table>
+          <tbody>
+            <tr><td>Emergência</td><td><a href="tel:000000000">[preencher]</a></td></tr>
+            <tr><td>Líder do turno</td><td><a href="tel:000000000">[preencher]</a></td></tr>
+            <tr><td>Manutenção</td><td><a href="tel:000000000">[preencher]</a></td></tr>
+            <tr><td>Torre de Controle</td><td><a href="tel:000000000">[preencher]</a></td></tr>
+            <tr><td>Canal de rádio</td><td>[preencher]</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+</main>
+
+<footer>Funciona sem internet depois de baixado. Confira se a versão no topo é a mais recente.</footer>
+
+<div class="emergencia">
+  <a href="tel:000000000">📞 Ligar para emergência</a>
+</div>
+
+<script>
+  // Checklist: contador, limpar e memória
+  // No celular, trocar de app (rádio, WhatsApp) pode recarregar a página e apagar o que foi marcado.
+  // Por isso as marcações ficam guardadas no aparelho por 12 h desde a última mudança.
+  const caixas = document.querySelectorAll('#checklist input');
+  const progresso = document.getElementById('progresso');
+  const CHAVE = 'manual-bolso-checklist';
+  const VALIDADE_MS = 12 * 60 * 60 * 1000;
+  function salvar() {
+    try {
+      localStorage.setItem(CHAVE, JSON.stringify({ quando: Date.now(), marcados: [...caixas].map(c => c.checked) }));
+    } catch (e) { /* navegador sem armazenamento: segue funcionando, só não lembra */ }
+  }
+  function carregar() {
+    try {
+      const salvo = JSON.parse(localStorage.getItem(CHAVE));
+      if (salvo && Date.now() - salvo.quando < VALIDADE_MS) {
+        caixas.forEach((c, i) => { c.checked = !!salvo.marcados[i]; });
+      }
+    } catch (e) { /* idem */ }
+  }
+  function atualizar() {
+    const feitos = [...caixas].filter(c => c.checked).length;
+    progresso.textContent = feitos === caixas.length
+      ? 'Checklist completo'
+      : feitos + ' de ' + caixas.length + ' feitos';
+  }
+  caixas.forEach(c => c.addEventListener('change', () => { atualizar(); salvar(); }));
+  document.getElementById('limpar').addEventListener('click', () => {
+    caixas.forEach(c => c.checked = false);
+    atualizar();
+    salvar();
+  });
+  carregar();
+  atualizar();
+
+  // Busca + filtro de máquina
+  const secoes = [...document.querySelectorAll('main details')];
+  const campo = document.getElementById('busca');
+  const vazio = document.getElementById('vazio');
+  const botoes = document.querySelectorAll('.filtro button');
+  let filtro = 'todos';
+
+  secoes.forEach(s => {
+    s.dataset.aberto = s.open ? '1' : '0';
+  });
+
+  function normalizar(t) {
+    return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  function destacar(el, termo) {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const nos = [];
+    while (walker.nextNode()) nos.push(walker.currentNode);
+    nos.forEach(no => {
+      const txt = no.nodeValue;
+      const idx = normalizar(txt).indexOf(termo);
+      if (idx === -1) return;
+      const mark = document.createElement('mark');
+      mark.textContent = txt.substr(idx, termo.length);
+      const depois = document.createTextNode(txt.substr(idx + termo.length));
+      no.nodeValue = txt.substr(0, idx);
+      no.after(mark, depois);
+    });
+  }
+
+  function aplicar() {
+    const termo = normalizar(campo.value.trim());
+    let visiveis = 0;
+    secoes.forEach(s => {
+      const conteudo = s.querySelector('.conteudo');
+      // remove destaques anteriores sem perder o estado do checklist
+      conteudo.querySelectorAll('mark').forEach(m => m.replaceWith(document.createTextNode(m.textContent)));
+      conteudo.normalize();
+      const maquinaOk = filtro === 'todos' || s.dataset.maquina === 'todos' || s.dataset.maquina === filtro;
+      const textoOk = !termo || normalizar(s.textContent).includes(termo);
+      const mostrar = maquinaOk && textoOk;
+      s.hidden = !mostrar;
+      if (mostrar) visiveis++;
+      if (termo && mostrar) { s.open = true; destacar(conteudo, termo); }
+      else if (!termo) { s.open = s.dataset.aberto === '1'; }
+    });
+    vazio.style.display = visiveis ? 'none' : 'block';
+  }
+
+  campo.addEventListener('input', aplicar);
+  campo.addEventListener('focus', () => document.body.classList.add('digitando'));
+  campo.addEventListener('blur', () => document.body.classList.remove('digitando'));
+  botoes.forEach(b => b.addEventListener('click', () => {
+    filtro = b.dataset.filtro;
+    botoes.forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    aplicar();
+  }));
+</script>
+</body>
+</html>
