@@ -67,6 +67,35 @@ img{max-width:100%}
 /* atalhos que caem no meio de uma seção (abaixo da trilha presa no topo) */
 .cartao[id],.passos li[id]{scroll-margin-top:70px}
 
+/* ---------- escolha da máquina (Série H × 1910), antes de abrir o manual ----------
+   body.escolher = mostrando a escolha; body[data-maq] = máquina escolhida.
+   Sem a escolha na página (site publicado enquanto SERIE_H_PRONTA = False no gerar.py), nada disto age. */
+.maquinas,.maq-atual{display:none}
+body.escolher .maquinas{display:block}
+body.escolher .ajuda,body.escolher .trilha,body.escolher main,body.escolher .topo,body.escolher .fab{display:none}
+body[data-maq] .maq-atual{display:flex}
+body[data-maq="h"] .so-1910,body[data-maq="1910"] .so-h{display:none}
+.ajuda.sem-assuntos .ajuda-tit,.ajuda.sem-assuntos .assuntos{display:none}
+.ajuda.sem-assuntos .ajuda-torre{margin-top:0}
+.trilha[hidden],.trilha a[hidden],.assuntos li[hidden]{display:none}
+.maquinas{margin:22px 16px 30px}
+.maq-tit{margin:0 4px 4px;font-size:22px;line-height:1.15;font-weight:800;letter-spacing:-.02em}
+.maq-sub{margin:0 4px 14px;font-size:14.5px;line-height:1.4;color:var(--muted)}
+.maq-op{-webkit-appearance:none;appearance:none;display:flex;align-items:center;gap:14px;width:100%;min-height:92px;margin:0 0 10px;padding:14px 20px;
+  border:0;border-radius:20px;background:var(--card);color:var(--ink);box-shadow:var(--sombra);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.maq-op:active{background:var(--canvas)}
+.maq-op span{flex:1}
+.maq-op small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.maq-op b{display:block;font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.035em}
+.maq-op::after{content:"";flex:none;width:11px;height:11px;margin-right:4px;border-top:2.6px solid var(--naranja);border-right:2.6px solid var(--naranja);transform:rotate(45deg)}
+.maq-nao-sei{display:flex;align-items:center;gap:10px;margin:6px 4px 0;padding:6px 0;font-size:14.5px;font-weight:600;color:var(--ink2);text-decoration:none}
+.maq-nao-sei i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#25D366;color:#fff}
+.maq-nao-sei svg{width:18px;height:18px}
+.maq-nao-sei b{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.maq-atual{align-items:center;justify-content:space-between;gap:10px;margin:18px 16px 0;padding:8px 8px 8px 18px;border-radius:16px;background:var(--card);font-size:15px}
+.maq-atual b{font-weight:800}
+.maq-atual button{flex:none;-webkit-appearance:none;appearance:none;border:0;border-radius:999px;padding:9px 15px;background:var(--canvas);color:var(--ink);font:700 14px var(--font);cursor:pointer}
+
 /* ---------- trilha (atalhos presos no topo) ---------- */
 .trilha{position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;
   margin-top:14px;padding:10px 16px;background:var(--page)}
@@ -263,19 +292,22 @@ body.digitando .topo,body.no-topo .topo{transform:translateY(160px);opacity:0;po
 <nav class="ajuda" aria-label="Consulte por assunto">
   <p class="ajuda-tit">Consulte por assunto</p>
   <ul class="assuntos">
-    <li><a href="#fazenda"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><b>Problemas na seleção de fazenda</b></a></li>
-    <li><a href="#mapa"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span><b>Carregamento de mapa</b></a></li>
-    <li><a href="#talhao"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><b>Cadastro de talhões</b></a></li>
-    <li><a href="#apontamento"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><b>Dúvidas sobre apontamentos</b></a></li>
+    <li><a href="#fazenda" data-sec="fazenda"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><b>Problemas na seleção de fazenda</b></a></li>
+    <li><a href="#mapa" data-sec="mapa"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span><b>Carregamento de mapa</b></a></li>
+    <li><a href="#talhao" data-sec="talhao"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><b>Cadastro de talhões</b></a></li>
+    <li><a href="#apontamento" data-sec="apontamento"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><b>Dúvidas sobre apontamentos</b></a></li>
   </ul>
   <a class="ajuda-torre" href="https://wa.me/556799752392" target="_blank" rel="noopener"><span class="wa-ic"><svg class="wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></span><span><b>Não resolveu?</b><small>Chame a Torre de Controle no WhatsApp</small></span></a>
 </nav>
 
 <nav class="trilha" aria-label="Ir para">
-  <a href="#fazenda">Fazenda</a><a href="#mapa">Mapa</a><a href="#talhao">Talhão</a><a href="#apontamento">Apontamento</a><a href="#torre">Torre</a>
+  <a href="#fazenda" data-sec="fazenda">Fazenda</a><a href="#mapa" data-sec="mapa">Mapa</a><a href="#talhao" data-sec="talhao">Talhão</a><a href="#apontamento" data-sec="apontamento">Apontamento</a><a href="#torre">Torre</a>
 </nav>
 
 <main>
+
+<!-- ===================== MÁQUINA 1910: seções 01 a 04 ===================== -->
+<div class="so-1910">
 
 <!-- ===================== 01 FAZENDA ===================== -->
 <section class="sec" id="fazenda">
@@ -454,6 +486,8 @@ body.digitando .topo,body.no-topo .topo{transform:translateY(160px);opacity:0;po
     <p class="vazio" id="vazioCod">Nenhum código com essa palavra. Na dúvida, <a href="https://wa.me/556799752392" target="_blank" rel="noopener">fale com a Torre</a>.</p>
   </div>
 </section>
+</div><!-- /so-1910 -->
+
 
 <!-- ===================== TORRE ===================== -->
 <section class="sec" id="torre">
@@ -478,7 +512,7 @@ body.digitando .topo,body.no-topo .topo{transform:translateY(160px);opacity:0;po
 </main>
 </div>
 
-<footer>Manual de bolso do operador · v2 · 27/11/2026<br>Telas do computador de bordo John Deere. Material de uso interno da operação.</footer>
+<footer>Manual de bolso do operador · v2 · 30/11/2026<br>Telas do computador de bordo John Deere. Material de uso interno da operação.</footer>
 
 <a class="topo" href="#inicio" id="topo" aria-label="Voltar ao topo" title="Voltar ao topo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg></a>
 <a class="fab" href="https://wa.me/556799752392" target="_blank" rel="noopener" id="fab" aria-label="WhatsApp da Torre de Controle" title="WhatsApp da Torre de Controle"><svg class="wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a>
@@ -491,9 +525,39 @@ body.digitando .topo,body.no-topo .topo{transform:translateY(160px);opacity:0;po
 
 <script>
 (function () {
-  // seção atual destacada na trilha
+  // escolha da máquina (só existe no rascunho enquanto a Série H não estiver pronta)
+  var maqs = document.getElementById('maquinas');
+  if (maqs) {
+    var NOMES = { h: 'Série H', '1910': '1910' };
+    var escolhe = function (m) {
+      document.body.classList.remove('escolher');
+      document.body.setAttribute('data-maq', m);
+      document.getElementById('maqNome').textContent = NOMES[m];
+      // menu e trilha apontam para as seções da máquina escolhida (Série H usa id "h-..."); some o que ainda não existe
+      var pre = m === 'h' ? 'h-' : '', nAss = 0, nTri = 0;
+      [].forEach.call(document.querySelectorAll('[data-sec]'), function (a) {
+        var id = pre + a.getAttribute('data-sec'), ok = !!document.getElementById(id);
+        a.setAttribute('href', '#' + id);
+        (a.closest('li') || a).hidden = !ok;
+        if (ok) { if (a.closest('.assuntos')) nAss++; else nTri++; }
+      });
+      document.querySelector('.ajuda').classList.toggle('sem-assuntos', !nAss);
+      document.querySelector('.trilha').hidden = !nTri;
+    };
+    [].forEach.call(maqs.querySelectorAll('[data-maq]'), function (b) {
+      b.addEventListener('click', function () { escolhe(b.getAttribute('data-maq')); window.scrollTo(0, 0); });
+    });
+    document.getElementById('maqTrocar').addEventListener('click', function () {
+      document.body.removeAttribute('data-maq');
+      document.body.classList.add('escolher');
+      window.scrollTo(0, 0);
+    });
+    if (document.body.getAttribute('data-maq')) escolhe(document.body.getAttribute('data-maq')); // veio de ?maquina=
+  }
+
+  // seção atual destacada na trilha (observa todas as seções; as da outra máquina ficam escondidas e não contam)
   var links = [].slice.call(document.querySelectorAll('.trilha a'));
-  var secoes = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+  var secoes = [].slice.call(document.querySelectorAll('main .sec'));
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
